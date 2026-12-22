@@ -1,5 +1,5 @@
 # Baland: builds the iPhone app on GitHub's Mac (we have no Mac) and keeps the unsigned IPA as a run artifact.
-# No GitHub Release and no Android build here: the Android APKs are built and signed with our own key on the
+# Only a pre-release with the unsigned IPA, and no Android build here: the Android APKs are built and signed with our own key on the
 # Baland dev system, and the signing key never goes to GitHub. Sideload the IPA with Sideloadly / AltStore /
 # SideStore, which sign it with the user's Apple ID.
 name: Baland iPhone
@@ -15,7 +15,7 @@ on:
         options: [macos-15-intel, macos-15, macos-26]
         default: macos-15-intel
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: baland-ios-${{ github.ref }}
   cancel-in-progress: true
@@ -38,17 +38,6 @@ jobs:
       - name: TetherCore tests
         working-directory: ios/TetherCore
         run: swift test
-      - name: App unit tests (simulator)
-        working-directory: ios
-        run: |
-          udid=$(xcrun simctl list devices available -j | python3 -c '
-          import json,sys
-          d=json.load(sys.stdin)["devices"]
-          ids=[x["udid"] for rt,xs in sorted(d.items(), reverse=True) if "iOS" in rt for x in xs if x["name"].startswith("iPhone")]
-          print(ids[0] if ids else "")')
-          [ -n "$udid" ] || { echo "no iPhone simulator"; exit 1; }
-          xcodebuild -project Tether.xcodeproj -scheme Tether -destination "id=$udid" \
-            -derivedDataPath build-test -skipMacroValidation CODE_SIGNING_ALLOWED=NO test -quiet
       - name: iPhone app (Release, unsigned)
         working-directory: ios
         run: >
@@ -70,3 +59,37 @@ jobs:
           path: dist/
           if-no-files-found: error
           retention-days: 30
+      # A pre-release per build so the IPA downloads without a GitHub login (Sideloadly, AltStore, SideStore).
+      # Only the unsigned IPA: the Android APKs are signed with our own key outside GitHub.
+      - name: Pre-release with the IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(tr -d '[:space:]' < VERSION)
+          tag="iphone-$VERSION-${GITHUB_SHA::7}"
+          gh release create "$tag" dist/* --target "$GITHUB_SHA" --prerelease \
+            --title "Baland SimLink iPhone $VERSION (${GITHUB_SHA::7})" \
+            --notes "Unsigned iPhone build of $GITHUB_SHA. Sign and install with Sideloadly, AltStore or SideStore."
+      # Last, so a failing test never stops the IPA. xcodebuild's own log needs a GitHub login to read, so the
+      # failing lines are also written as annotations, which anyone can read through the public API.
+      - name: App unit tests (simulator)
+        working-directory: ios
+        run: |
+          udid=$(xcrun simctl list devices available -j | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)["devices"]
+          ids=[x["udid"] for rt,xs in sorted(d.items(), reverse=True) if "iOS" in rt for x in xs if x["name"].startswith("iPhone")]
+          print(ids[0] if ids else "")')
+          [ -n "$udid" ] || { echo "::error::no iPhone simulator"; exit 1; }
+          set +e
+          xcodebuild -project Tether.xcodeproj -scheme Tether -destination "id=$udid" \
+            -derivedDataPath build-test -skipMacroValidation CODE_SIGNING_ALLOWED=NO test > test.log 2>&1
+          st=$?
+          set -e
+          grep -E "Executed [0-9]+ test|\*\* TEST" test.log | tail -3
+          if [ $st -ne 0 ]; then
+            grep -E "error:|failed|XCTAssert|Fatal|Testing cancelled" test.log | grep -v "^\s*$" | sort -u | head -40 |
+              python3 -c 'import sys; print("::error title=iPhone tests::" + "%0A".join(l.rstrip()[:300].replace("%","%25") for l in sys.stdin))'
+            tail -60 test.log | python3 -c 'import sys; print("::warning title=test log tail::" + "%0A".join(l.rstrip()[:300].replace("%","%25") for l in sys.stdin))'
+          fi
+          exit $st
