@@ -61,6 +61,8 @@
 
 تست‌ها هم‌زمان به‌روز شد: `PhoneMainScreenTest` (رابط به‌روزرسانی نیست)، `HubToolsTest` (Share VPN خاموش می‌ماند)، `RouterTests` آیفون (پیوند جفت شدن و کد `*#` رد می‌شود).
 
+**آیفون روی مک گیت‌هاب (۱۴۰۵/۱۰/۰۱، `.github/workflows/baland-ios.yml`، مخزن عمومی `saeedheibati/Baland-SimLink`):** هر push شاخه‌ی `baland` که `ios/` را عوض کند، IPA بی‌امضا می‌سازد و در یک پیش‌انتشار `iphone-<نسخه>-<commit>` می‌گذارد (دانلود بی ورود به گیت‌هاب)، بعد تست‌های شبیه‌ساز را اجرا می‌کند و خطاهایشان را به‌صورت annotation عمومی می‌نویسد (لاگ کامل ورود می‌خواهد). پیش‌فرض مک Intel است: مک‌های Apple Silicon گیت‌هاب پر بودند و کار بی شروع لغو شد. نتیجه: تغییرهای Swift کامپایل شد، TetherCore همه قبول، `RouterTests` قبول. چهار تست برنامه شکست خوردند (`AppModelReceivedTests.testStatusFullFields`، `CallControllerTests.testCallsInPhoneRecentsByDefault`، `CallSimTests.testAskEveryTimeWaitsForTheQuestion`، crash در `AppModelSendTests.swift:169`) و **همین چهار روی REGISTER دست‌نخورده (94d5d54) هم عیناً شکستند**؛ پس ایراد upstream است (خود REGISTER این تست‌ها را در CI اجرا نمی‌کند؛ اجرای کامل آن‌جا ۸۰ دقیقه گیر کرد). IPA اول: `iphone-1.4.0-f0b6ce8` (شناسه هنوز `com.example.tether`، نام REGISTER).
+
 ## سرِ خط (کار بعدی)
 
 - [x] fork و ثبت در بالند کنترل؛ کلید امضای اختصاصی (`D:\tools\keys\baland-simlink-release.jks`، در پشتیبان شبانه).
@@ -68,6 +70,6 @@
 - [x] ساخت APK درگاه و کلاینت روی سیستم توسعه (Gradle از راه `split-proxy` 127.0.0.1:10830؛ `D:\tools\gradle-home-simlink`).
 - [x] اصلاح A1، A2، A5، A6، A7 و موارد کم‌اهمیت.
 - [ ] تصمیم A3 و نام/شناسه‌ی برنامه.
-- [ ] ساخت IPA بی‌امضا (نیاز به macOS: GitHub Actions) — تغییرهای Swift فقط آن‌جا کامپایل و تست می‌شوند.
+- [x] ساخت IPA بی‌امضا روی مک گیت‌هاب (`baland-ios.yml`)؛ تغییرهای Swift کامپایل و تست شد.
 - [ ] آزمون روی گوشی واقعی (اندروید ۱۳+ و آیفون iOS 16+).
 - [ ] استقرار روی سرور: میزبانی فایل‌های نصب (APK و منبع SideStore) روی سرور دوم، فقط پس از تأیید کامل.
