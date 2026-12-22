@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Baland: debug builds only. Release builds have no exported debug hooks (docs/BALAND-AUDIT.md). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug hooks for adb only (the DUMP permission is held by the shell, not by apps). -->
+        <receiver
+            android:name=".link.DebugReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="app.tether.DEBUG" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

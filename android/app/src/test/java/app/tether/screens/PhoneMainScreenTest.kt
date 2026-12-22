@@ -148,14 +148,9 @@ class PhoneMainScreenTest {
         callSw.performClick(); Screens.idle()
         assertFalse(app.prefs.getBoolean(Hub.PREF_CALL_SCREEN, true))
 
-        tap(set, s(R.string.update_check))
-        Screens.settle(10_000) { has(set, s(R.string.update_err_network)) }
-        assertTrue(texts(set).toString(), has(set, s(R.string.update_err_network)))
-
-        val dailySw = byDesc(set, s(R.string.ui_daily_check)) as Switch
-        val beforeDaily = dailySw.isChecked
-        dailySw.performClick(); Screens.idle()
-        assertFalse(beforeDaily == dailySw.isChecked)
+        // Baland: updates are off (Release.ENABLED = false): no check button, no daily switch, no network.
+        assertFalse(texts(set).toString(), has(set, s(R.string.update_check)))
+        assertFalse(texts(set).toString(), has(set, s(R.string.ui_daily_check)))
 
         val language = Screens.require(set, s(R.string.ui_language)).parent as View
         assertEquals(Language.TAGS.size, Screens.all(language).filterIsInstance<RadioButton>().size)

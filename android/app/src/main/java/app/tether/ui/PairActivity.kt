@@ -27,6 +27,9 @@ class PairActivity : Screen() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Baland: the QR code is a 5-minute key to full access; keep it out of screenshots, screen recordings and the
+        // recent-apps preview (docs/BALAND-AUDIT.md).
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         pairedAtOpen = app.keys.centrals().size
         showCode()
     }
@@ -34,6 +37,12 @@ class PairActivity : Screen() {
     override fun onResume() {
         super.onResume()
         tick()
+    }
+
+    /** Baland: leaving the pairing screen closes the code at once, it does not stay open for the rest of its 5 minutes. */
+    override fun onDestroy() {
+        if (isFinishing) app.keys.closePairing()
+        super.onDestroy()
     }
 
     private fun tick() {

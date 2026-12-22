@@ -32,6 +32,12 @@ import java.util.concurrent.Executors
 class ShareProxy(private val ctx: Context) {
     companion object {
         const val TAG = "Tether"
+        /**
+         * Baland: "Share VPN" is off for good. It was an unauthenticated HTTP/SOCKS proxy for every device on the
+         * phone's hotspot or Bluetooth tethering, with reach into private networks (docs/BALAND-AUDIT.md, A2). While
+         * false, no port is ever opened and the switch from the iPhone is ignored.
+         */
+        const val ENABLED = false
         const val PORT = 8118
         private const val IDLE_MS = 5 * 60_000
         /** Downstream interface names Android uses for tethering on this phone (see `dumpsys tethering`). */
@@ -41,8 +47,9 @@ class ShareProxy(private val ctx: Context) {
         private const val MAX_CONNECTIONS = 128
     }
 
-    /** Sharing on: proxy requests are forwarded and the PAC file points at the proxy. */
+    /** Sharing on: proxy requests are forwarded and the PAC file points at the proxy. Never true while [ENABLED] is false. */
     @Volatile var sharing = false
+        set(on) { field = ENABLED && on }
     private val listeners = ConcurrentHashMap<String, ServerSocket>()   // ip → listener
     private val ifaceOf = ConcurrentHashMap<String, String>()
     private val pool = Executors.newCachedThreadPool { r -> Thread(r, "share-proxy").apply { isDaemon = true } }
@@ -74,6 +81,10 @@ class ShareProxy(private val ctx: Context) {
 
     /** Opens / closes listeners to match the tethering interfaces (called periodically and on net changes). */
     @Synchronized fun refresh() {
+        if (!ENABLED) {   // Baland: close anything left open and never listen
+            for ((ip, s) in listeners) { runCatching { s.close() }; listeners.remove(ip); ifaceOf.remove(ip) }
+            return
+        }
         val want = tetherAddresses().toMap(LinkedHashMap()).entries.associate { (iface, ip) -> ip to iface }.toMutableMap()
         if (loopbackForTests) want["127.0.0.1"] = "lo"
         for ((ip, s) in listeners) if (ip !in want) {

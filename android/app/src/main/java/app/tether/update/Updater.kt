@@ -57,12 +57,12 @@ class Updater private constructor(private val ctx: Context, private val apkPrefi
 
     /** The daily check: off unless the user turns it on. */
     var daily: Boolean
-        get() = prefs.getBoolean(KEY_DAILY, true)   // REGISTER: on by default
+        get() = Release.ENABLED && prefs.getBoolean(KEY_DAILY, false)   // Baland: off by default, and never while updates are off
         set(on) { prefs.edit().putBoolean(KEY_DAILY, on).apply(); notifyChanged() }
 
     /** Called when the app's main screen opens: checks if the daily check is on and the last check is a day old. */
     fun maybeCheckDaily() {
-        if (!daily || state != State.Idle) return
+        if (!Release.ENABLED || !daily || state != State.Idle) return
         val last = prefs.getLong(KEY_LAST, 0)
         if (System.currentTimeMillis() - last < DAY_MS) return
         check(quiet = true)
@@ -86,6 +86,7 @@ class Updater private constructor(private val ctx: Context, private val apkPrefi
         Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
 
     fun check(quiet: Boolean = false) {
+        if (!Release.ENABLED) return   // Baland: no update channel yet, never touch the network
         set(State.Checking)
         work.execute {
             val next = try {

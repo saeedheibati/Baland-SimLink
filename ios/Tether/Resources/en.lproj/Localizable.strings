@@ -243,7 +243,7 @@
 "Show the pairing code" = "SHOW THE PAIRING CODE";
 "In Tether on Android, tap Pair iPhone. The QR code is available for five minutes." = "IN REGISTER ON ANDROID, TAP PAIR IPHONE. THE QR CODE IS AVAILABLE FOR FIVE MINUTES.";
 "Scan with this device" = "SCAN WITH THIS DEVICE";
-"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in REGISTER. You can also enter the code manually from the scanner." = "KEEP BOTH PHONES CLOSE. SCAN THE CODE HERE, OR WITH THE CAMERA AND TAP THE YELLOW REGISTER BUTTON.";
+"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in REGISTER. You can also enter the code manually from the scanner." = "KEEP BOTH PHONES NEARBY AND SCAN IT HERE (OR ENTER IT MANUALLY FROM THE SCANNER). A CODE OPENED FROM THE IPHONE CAMERA OR A LINK IS NOT ACCEPTED.";
 "Turn on Bluetooth in Settings on this device before pairing." = "TURN ON BLUETOOTH IN SETTINGS ON THIS DEVICE BEFORE PAIRING.";
 "Scan Pairing Code" = "SCAN PAIRING CODE";
 "Calls and texts stay on your devices and travel over an encrypted Bluetooth link." = "CALLS AND TEXTS STAY ON YOUR DEVICES AND TRAVEL OVER AN ENCRYPTED BLUETOOTH LINK.";
@@ -282,7 +282,7 @@
 "Opens the releases page in Safari. The app itself sends nothing to the internet." = "OPENS THE RELEASES PAGE IN SAFARI. THE APP ITSELF SENDS NOTHING TO THE INTERNET.";
 "No call audio right now: the Android phone is not on Wi-Fi, so it cannot start its audio helper (Wireless debugging needs Wi-Fi). Connect it to Wi-Fi, or set up TCP debugging on it (Setup)." = "NO CALL AUDIO: THE ANDROID PHONE IS NOT ON WI-FI. CONNECT IT TO WI-FI.";
 "Call audio stops if the Android phone leaves Wi-Fi. To keep it, turn on USB debugging there: Tether › Call audio › Turn on USB debugging." = "CALL AUDIO STOPS IF THE ANDROID PHONE LEAVES WI-FI. TURN ON USB DEBUGGING THERE TO KEEP IT.";
-"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner." = "KEEP BOTH PHONES CLOSE. SCAN THE CODE HERE, OR WITH THE CAMERA AND TAP THE YELLOW REGISTER BUTTON.";
+"Keep both phones nearby. Scan it here, or point this iPhone's Camera at it and tap Open in Cellular. You can also enter the code manually from the scanner." = "KEEP BOTH PHONES NEARBY AND SCAN IT HERE (OR ENTER IT MANUALLY FROM THE SCANNER). A CODE OPENED FROM THE IPHONE CAMERA OR A LINK IS NOT ACCEPTED.";
 "Busy" = "BUSY";
 "No call audio: turn on Wi-Fi on the Android phone for a moment." = "NO CALL AUDIO: TURN ON WI-FI ON THE ANDROID PHONE FOR A MOMENT.";
 "Unplugging the USB cable stops call audio: the Android phone restarts USB debugging and, without Wi-Fi, the audio helper does not come back. After unplugging, turn on Wi-Fi there for a few seconds." = "UNPLUGGING USB STOPS CALL AUDIO. THEN TURN ON THE ANDROID PHONE'S WI-FI FOR A FEW SECONDS.";
@@ -428,3 +428,5 @@
 /* Link › Messages › SIM for texts */
 "SIM for texts" = "SIM FOR TEXTS";
 "A new message starts on this SIM. A conversation starts on the SIM its other side last wrote to, so a reply goes out on the SIM the text came in on, or on the SIM you chose in that conversation. Phone's default: the Android phone's default for texts." = "A NEW MESSAGE STARTS ON THIS SIM. A CONVERSATION STARTS ON THE SIM ITS OTHER SIDE LAST WROTE TO, SO A REPLY GOES OUT ON THE SIM THE TEXT CAME IN ON, OR ON THE SIM YOU CHOSE IN THAT CONVERSATION. PHONE'S DEFAULT: THE ANDROID PHONE'S DEFAULT FOR TEXTS.";
+"Pairing links are not accepted. Scan the Android phone's code inside this app: Link › Pair." = "PAIRING LINKS ARE NOT ACCEPTED. SCAN THE ANDROID PHONE'S CODE INSIDE THIS APP: LINK › PAIR.";
+"A link asked to dial a code with * or #. Codes are only dialed from the keypad." = "A LINK ASKED TO DIAL A CODE WITH * OR #. CODES ARE ONLY DIALED FROM THE KEYPAD.";

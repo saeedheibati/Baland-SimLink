@@ -108,6 +108,15 @@ final class SnapshotStore {
         return Snapshot()
     }
 
+    /// Baland: texts, contacts and the call log stay on this iPhone, out of iCloud and computer backups
+    /// (docs/BALAND-AUDIT.md). An atomic write makes a new file, so this is set again after every write.
+    static func excludeFromBackup(_ url: URL) {
+        var u = url
+        var v = URLResourceValues()
+        v.isExcludedFromBackup = true
+        try? u.setResourceValues(v)
+    }
+
     /// Debounced write.
     func save(_ s: Snapshot) {
         pending?.cancel()
@@ -115,6 +124,7 @@ final class SnapshotStore {
             guard let d = try? JSONEncoder().encode(s) else { return }
             #if os(iOS)
             try? d.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            SnapshotStore.excludeFromBackup(url)
             #else
             try? d.write(to: url, options: [.atomic])
             #endif
@@ -130,6 +140,7 @@ final class SnapshotStore {
             guard let d = try? JSONEncoder().encode(s) else { return }
             #if os(iOS)
             try? d.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            SnapshotStore.excludeFromBackup(url)
             #else
             try? d.write(to: url, options: [.atomic])
             #endif

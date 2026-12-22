@@ -22,7 +22,7 @@
     <string name="state_unpaired">NOT PAIRED</string>
     <string name="state_bt_off">BLUETOOTH OFF</string>
     <string name="pair_iphone">PAIR IPHONE</string>
-    <string name="pair_hint">SCAN THIS CODE WITH THE IPHONE CAMERA AND TAP THE YELLOW REGISTER BUTTON. ALLOW BLUETOOTH IF ASKED.</string>
+    <string name="pair_hint">OPEN THE APP ON THE IPHONE, GO TO LINK › PAIR AND SCAN THIS CODE THERE. ALLOW BLUETOOTH IF ASKED.</string>
     <string name="pair_expires">CODE EXPIRES IN %1$d S</string>
     <string name="unpair">UNPAIR</string>
     <string name="setup_intro">DO THESE ONCE, TOP TO BOTTOM. A STEP IS DONE WHEN IT TURNS GREEN.</string>
@@ -295,8 +295,8 @@
     <string name="ui_audio_unavailable_title">NO CALL AUDIO ON THIS PHONE</string>
     <string name="ui_audio_blocked_title">THIS PHONE BLOCKS CALL AUDIO</string>
     <string name="ui_pair_title">PAIR A DEVICE</string>
-    <string name="ui_pair_scan">SCAN WITH THE IPHONE\'S CAMERA</string>
-    <string name="ui_pair_scan_sub">THEN TAP OPEN IN REGISTER AND ALLOW BLUETOOTH WHEN ASKED.</string>
+    <string name="ui_pair_scan">SCAN IN THE IPHONE APP</string>
+    <string name="ui_pair_scan_sub">ON THE IPHONE: LINK › PAIR. ALLOW BLUETOOTH WHEN ASKED.</string>
     <string name="ui_expires_in">EXPIRES IN %1$d:%2$02d</string>
     <string name="ui_pair_old_app">CODE FOR REGISTER 1.1</string>
     <string name="ui_code_expired">THE CODE HAS EXPIRED</string>

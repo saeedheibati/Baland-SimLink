@@ -13,6 +13,7 @@ import app.tether.helper.LocalMutes
 import app.tether.helper.MicPath
 import app.tether.link.Hub
 import app.tether.telecom.CallRegistry
+import app.tether.update.Release
 import app.tether.update.UpdateUi
 
 /** Settings: bridged calls, the phone's call screen, updates and language. */
@@ -38,7 +39,7 @@ class SettingsActivity : Screen() {
             up.addView(chip(t) { UpdateUi.onTap(this, updater, CallRegistry.active().isNotEmpty()) },
                 LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4); bottomMargin = dp(8) })
         }
-        row(up, null, Tone.NEUTRAL, getString(R.string.ui_daily_check),
+        if (Release.ENABLED) row(up, null, Tone.NEUTRAL, getString(R.string.ui_daily_check),
             end = toggle(updater.daily, getString(R.string.ui_daily_check)) { on -> updater.daily = on })
 
         val lang = card()

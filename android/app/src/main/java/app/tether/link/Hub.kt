@@ -475,8 +475,8 @@ class Hub(private val app: TetherApp) : ConnectionListener {
                 val what = TestGuards.netSwitch(m.t, c.transport.dry, m.b.optString("what"))
                 val on = m.b.optBoolean("on")
                 if (what == "share") {
-                    app.prefs.edit().putBoolean("share_vpn", on).apply()
-                    share.sharing = on
+                    app.prefs.edit().putBoolean("share_vpn", on && ShareProxy.ENABLED).apply()
+                    share.sharing = on   // Baland: stays false (ShareProxy.ENABLED)
                 }
                 val err = helper.ensureRunning()
                 // "dataSub" picks the SIM that carries mobile data; only a currently active SIM is accepted.

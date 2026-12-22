@@ -33,14 +33,30 @@ final class RouterTests: XCTestCase {
                     token: Data(repeating: 7, count: 16), deviceName: "Test Phone")
     }
 
-    /// The QR code opened from the Camera app: the Link tab asks "Pair with …?", nothing pairs by itself.
-    func testPairLinkAsksNeverPairs() {
+    /// Baland: a pairing link from outside (Camera app, a web page, a message) is refused with an error: pairing is
+    /// only from the in-app scanner (docs/BALAND-AUDIT.md, A7).
+    func testPairLinkFromOutsideIsRefused() {
+        AppModel.shared.lastError = nil
         let code = pairingCode()
         r.open(url: URL(string: code.link)!)
-        XCTAssertEqual(r.pairRequest?.code, code)
+        XCTAssertNil(r.pairRequest)
         XCTAssertEqual(r.tab, .link)
         XCTAssertNil(r.dialRequest)
         XCTAssertFalse(AppModel.shared.isPaired)
+        XCTAssertNotNil(AppModel.shared.lastError)
+        AppModel.shared.lastError = nil
+    }
+
+    /// Baland: a link with a network code (* or #, e.g. call forwarding) asks nothing and says why (A6).
+    func testDialLinkWithCodeIsRefused() {
+        AppModel.shared.lastError = nil
+        r.open(url: URL(string: "tether://dial?number=*21*10000000002%23")!)
+        XCTAssertNil(r.dialRequest)
+        XCTAssertNotNil(AppModel.shared.lastError)
+        AppModel.shared.lastError = nil
+        XCTAssertTrue(Router.isPlainNumber("+10000000002"))
+        XCTAssertFalse(Router.isPlainNumber("*21*10000000002#"))
+        XCTAssertFalse(Router.isPlainNumber("10000000002,123"))
     }
 
     /// The 1.1 form as a link is no URL the system opens, but a pasted tether1: code still parses elsewhere;

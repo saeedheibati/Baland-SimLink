@@ -11,7 +11,7 @@ import android.widget.Toast
  */
 object UpdateUi {
     /** The line under the buttons: where things stand, or null when there is nothing to say. */
-    fun status(a: Activity, u: Updater): String? = when (val s = u.state) {
+    fun status(a: Activity, u: Updater): String? = if (!Release.ENABLED) null else when (val s = u.state) {
         Updater.State.Idle -> null
         Updater.State.Checking -> a.getString(R.string.update_checking)
         Updater.State.UpToDate -> a.getString(R.string.update_up_to_date, installedVersion(a))
@@ -32,7 +32,7 @@ object UpdateUi {
     }
 
     /** The button's text, or null while something runs (the status line says what). */
-    fun button(a: Activity, u: Updater): String? = when (val s = u.state) {
+    fun button(a: Activity, u: Updater): String? = if (!Release.ENABLED) null else when (val s = u.state) {
         Updater.State.Idle, Updater.State.UpToDate, is Updater.State.Failed -> a.getString(R.string.update_check)
         is Updater.State.Available -> a.getString(R.string.update_to, s.release.version)
         is Updater.State.Ready -> a.getString(R.string.update_install)

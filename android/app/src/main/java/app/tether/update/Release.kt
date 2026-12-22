@@ -11,6 +11,12 @@ class Release(val version: String, val versionCode: Long, val apkName: String, v
               val sumsUrl: String) {
 
     companion object {
+        /**
+         * Baland: update checks are off. The upstream channel (GitHub, cy33r/REGISTER) is never contacted; updates will
+         * come from Baland's own server once it is set up (docs/BALAND-AUDIT.md, A1). While false, no network request is
+         * made and the update UI is hidden.
+         */
+        const val ENABLED = false
         const val REPO = "cy33r/REGISTER"
         const val LATEST_URL = "https://api.github.com/repos/$REPO/releases/latest"
         private const val DOWNLOADS = "https://github.com/$REPO/releases/download"

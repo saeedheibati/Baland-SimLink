@@ -65,15 +65,16 @@ class HubToolsTest {
         assertEquals("refused requests reach no switch", 2, h.changes().size)
     }
 
-    @Test fun shareVpnIsTethersOwnSwitchAndShowsOnEveryClient() {
+    @Test fun shareVpnStaysOffInTheBalandBuild() {
+        // Baland: ShareProxy.ENABLED = false (docs/BALAND-AUDIT.md, A2). The switch is answered but never turns on.
         helper()
         val a = FakeClient(app).connect(name = "Test A"); val b = FakeClient(app).connect(name = "Test B")
         b.clear()
-        assertTrue(a.ask(T.NET_SET, net("share"), T.NET_STATE, 15_000).b.getBoolean("share"))
-        assertTrue(app.prefs.getBoolean("share_vpn", false)); assertTrue(app.hub.share.sharing)
-        assertTrue(b.await(T.NET_STATE).b.getBoolean("share"))
-        a.ask(T.NET_SET, net("share", false), T.NET_STATE, 15_000)
-        assertFalse(app.prefs.getBoolean("share_vpn", true))
+        assertFalse(a.ask(T.NET_SET, net("share"), T.NET_STATE, 15_000).b.getBoolean("share"))
+        assertFalse(app.prefs.getBoolean("share_vpn", false)); assertFalse(app.hub.share.sharing)
+        assertFalse(b.await(T.NET_STATE).b.getBoolean("share"))
+        app.hub.share.refresh()
+        assertEquals(0, app.hub.share.json().getJSONArray("addrs").length())
     }
 
     @Test fun airplaneModeArmsTheFailSafeAndBringsTheHotspotBackAfterwards() {

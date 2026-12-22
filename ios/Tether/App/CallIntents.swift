@@ -18,8 +18,12 @@ struct CallNumberIntent: AppIntent {
         guard let n = DialLink.number(fromLink: number) ?? DialLink.findNumber(in: number) ?? DialLink.dialable(number) else {
             throw $number.needsValueError("That is not a phone number. Which number?")
         }
-        // Run by the owner from Shortcuts or Siri: dial at once when linked, otherwise the app asks.
-        Router.shared.callNow(n)
+        // Baland: a Shortcut can be shared and run without a look at its number, so the app always asks ("Call …?"),
+        // and a number with * or # (a network code such as call forwarding) is refused (docs/BALAND-AUDIT.md, A6).
+        guard Router.isPlainNumber(n) else {
+            throw $number.needsValueError("Codes with * or # are only dialed from the keypad. Which number?")
+        }
+        Router.shared.ask(n)
         return .result()
     }
 }

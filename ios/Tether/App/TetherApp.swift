@@ -71,14 +71,24 @@ final class Router {
     func open(url: URL) {
         if PairingCode.isPairLink(url.absoluteString) {
             tab = .link
+            // Baland: a pairing link from outside (a web page, a message, the Camera app) is not accepted: one tap on
+            // such a link could pair this iPhone with a stranger's phone nearby, which would then get every text typed
+            // here and the microphone in calls (docs/BALAND-AUDIT.md, A7). Pairing is only from the in-app scanner.
             // Never log the link: it holds the pairing token.
-            if let code = PairingCode.parse(url.absoluteString) { pairRequest = PairRequest(code: code) }
-            else { AppModel.shared.lastError = String(localized: "That pairing code is incomplete. Show a new code on the Android phone and scan it again.") }
+            AppModel.shared.lastError = String(localized: "Pairing links are not accepted. Scan the Android phone's code inside this app: Link › Pair.")
             return
         }
         guard let n = DialLink.number(from: url) else { return }
+        guard Router.isPlainNumber(n) else {
+            AppModel.shared.lastError = String(localized: "A link asked to dial a code with * or #. Codes are only dialed from the keypad.")
+            return
+        }
         ask(n)
     }
+
+    /// Baland: a number with no `*`, `#` or pause. From outside the app (links, Shortcuts) only such a number is taken:
+    /// `*21*…#` and the like are network codes (call forwarding to another number, for one) (docs/BALAND-AUDIT.md, A6).
+    nonisolated static func isPlainNumber(_ n: String) -> Bool { !n.contains(where: { "*#,".contains($0) }) }
 
     /// A tap in the Phone app's Recents, Siri or the Contacts app: an INStartCallIntent. The owner chose to call
     /// in system UI, so it dials at once when the Android phone is linked (waiting a few seconds for the link

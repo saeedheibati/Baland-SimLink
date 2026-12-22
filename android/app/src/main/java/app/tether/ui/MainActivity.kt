@@ -43,6 +43,7 @@ import app.tether.report.PhoneReport
 import app.tether.report.ReportProvider
 import app.tether.report.ReportUi
 import app.tether.telecom.CallRegistry
+import app.tether.update.Release
 import app.tether.update.UpdateUi
 import app.tether.update.Updater
 import com.google.zxing.BarcodeFormat
@@ -98,6 +99,16 @@ class MainActivity : Activity() {
         updater.maybeCheckDaily()
         render()
         tick()
+    }
+
+    /** Baland: the app going to the background closes an open pairing code (docs/BALAND-AUDIT.md). */
+    override fun onStop() {
+        if (qrUntil > 0) {
+            app.keys.closePairing()
+            qrUntil = 0
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        }
+        super.onStop()
     }
 
     override fun onPause() {
@@ -483,10 +494,12 @@ class MainActivity : Activity() {
             about.addView(button(t, full = true) { UpdateUi.onTap(this, updater, CallRegistry.active().isNotEmpty()) })
         }
         UpdateUi.status(this, updater)?.let { about.addView(label(it, R.color.muted, 13f)) }
-        about.addView(button(UpdateUi.dailyButton(this, updater), secondary = true, full = true) { updater.daily = !updater.daily })
-        about.addView(button(getString(R.string.action_releases_page), secondary = true, full = true) {
-            runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }
-        })
+        if (Release.ENABLED) {   // Baland: no update channel and no upstream releases page while updates are off
+            about.addView(button(UpdateUi.dailyButton(this, updater), secondary = true, full = true) { updater.daily = !updater.daily })
+            about.addView(button(getString(R.string.action_releases_page), secondary = true, full = true) {
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(RELEASES_URL))) }
+            })
+        }
     }
 
     /** A Latin run (a version, a name) kept left to right inside a Persian line. */
@@ -560,6 +573,7 @@ class MainActivity : Activity() {
     }
 
     private fun showQr() {
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)   // Baland: no screenshots of the pairing code
         qrLegacy = false
         drawQr(app.keys.openPairing())
         qrUntil = app.keys.pairingExpiry

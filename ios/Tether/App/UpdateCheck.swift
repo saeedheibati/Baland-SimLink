@@ -9,6 +9,10 @@ import UIKit
 final class UpdateCheck: ObservableObject {
     static let shared = UpdateCheck()
 
+    /// Baland: update checks are off. GitHub (the upstream project) is never contacted; Baland's own update source will
+    /// replace it (docs/BALAND-AUDIT.md, A1). While false, no network request is made.
+    static let enabled = false
+
     static let repo = "cy33r/REGISTER"
     static let releasesPage = URL(string: "https://github.com/\(repo)/releases/latest")!
     private static let latestAPI = URL(string: "https://api.github.com/repos/\(repo)/releases/latest")!
@@ -25,7 +29,7 @@ final class UpdateCheck: ObservableObject {
 
     /// Weekly check when the app opens (on by default; a switch in About turns it off).
     var auto: Bool {
-        get { UserDefaults.standard.object(forKey: Self.autoKey) as? Bool ?? true }
+        get { Self.enabled && (UserDefaults.standard.object(forKey: Self.autoKey) as? Bool ?? false) }
         set { UserDefaults.standard.set(newValue, forKey: Self.autoKey); objectWillChange.send() }
     }
 
@@ -34,13 +38,13 @@ final class UpdateCheck: ObservableObject {
     var hasNews: Bool { if case .available = state { return true } else { return false } }
 
     func checkIfDue() {
-        guard auto, !AppModel.runningTests else { return }
+        guard Self.enabled, auto, !AppModel.runningTests else { return }
         let last = UserDefaults.standard.double(forKey: Self.lastKey)
         if Date().timeIntervalSince1970 - last > 7 * 24 * 3600 { Task { await check() } }
     }
 
     func check() async {
-        guard state != .checking else { return }
+        guard Self.enabled, state != .checking else { return }
         state = .checking
         UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: Self.lastKey)
         do {
