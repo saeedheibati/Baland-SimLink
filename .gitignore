@@ -32,3 +32,16 @@ ios/Config/Local.xcconfig
 tools/local.env
 
 tools/private-patterns.txt
+
+# Baland standard ignores (رازها و کلیدها هرگز در گیت نروند)
+.env
+*.secret
+*.pem
+*.key
+*.jks
+*.keystore
+data/
+uploads/
+*.db
+*.log
+signing.properties
