@@ -246,7 +246,7 @@
     <string name="ui_step_audio_extra">NO DEVELOPER OPTIONS? SETTINGS › ABOUT PHONE › SOFTWARE INFORMATION: TAP BUILD NUMBER 7 TIMES.</string>
     <string name="ui_step_audio_action">START</string>
     <string name="ui_step_pair_title">PAIR YOUR IPHONE</string>
-    <string name="ui_step_pair_body">SHOW A CODE HERE AND SCAN IT WITH THE IPHONE\'S CAMERA.</string>
+    <string name="ui_step_pair_body">SHOW A CODE HERE AND SCAN IT INSIDE THE IPHONE APP (LINK › PAIR), NOT WITH THE CAMERA.</string>
     <string name="ui_use_tcp">NO WI-FI? USE TCP DEBUGGING</string>
     <string name="ui_setup_guide">SETUP GUIDE ON GITHUB</string>
     <string name="ui_finish_setup">FINISH SETUP</string>

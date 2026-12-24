@@ -246,7 +246,7 @@
     <string name="ui_step_audio_extra">گزینه‌های برنامه‌نویس را ندارید؟ تنظیمات › درباره گوشی › اطلاعات نرم‌افزار: هفت بار روی BUILD NUMBER بزنید.</string>
     <string name="ui_step_audio_action">شروع</string>
     <string name="ui_step_pair_title">آیفون را جفت کنید</string>
-    <string name="ui_step_pair_body">اینجا یک کد نشان داده می‌شود؛ آن را با دوربین آیفون اسکن کنید.</string>
+    <string name="ui_step_pair_body">اینجا یک کد نشان داده می‌شود؛ آن را داخل برنامهٔ آیفون («اتصال › جفت کردن») اسکن کنید، نه با دوربین.</string>
     <string name="ui_use_tcp">وای‌فای ندارید؟ از اشکال‌زدایی TCP استفاده کنید</string>
     <string name="ui_setup_guide">راهنمای راه‌اندازی در GITHUB</string>
     <string name="ui_finish_setup">تمام کردن راه‌اندازی</string>
